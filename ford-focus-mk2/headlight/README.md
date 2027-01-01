@@ -43,3 +43,13 @@ Steps 01–03 run again from the trace. Steps 04–06 rebuild the assembly and u
 | Open housing | 360 | 600 | 240 | 1.07e-6 |
 
 The comparisons establish agreement with the saved model. Physical dimensions, fit against the car, render geometry and materials remain unverified. Run in a fresh process for each test.
+
+## 7. A reflector with a central opening
+
+[Derive the focus, prove the reflection law and build the reflector](docs/07-reflector.md). The [standalone script](python/reflector.py) needs no manual scene. From the repository root run
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P ford-focus-mk2/headlight/python/reflector.py
+```
+
+Omit `-b` to inspect the geometry. Hide the factory cube and frame Python Reflector. The small Empty marks the focus.
