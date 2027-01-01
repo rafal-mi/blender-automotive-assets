@@ -43,3 +43,34 @@ Steps 01–03 run again from the trace. Steps 04–06 rebuild the assembly and u
 | Open housing | 360 | 600 | 240 | 1.07e-6 |
 
 The comparisons establish agreement with the saved model. Physical dimensions, fit against the car, render geometry and materials remain unverified. Run in a fresh process for each test.
+
+## 7. A reflector with a central opening
+
+[Derive the focus, prove the reflection law and build the reflector](docs/07-reflector.md). The [standalone script](python/reflector.py) needs no manual scene. From the repository root run
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P ford-focus-mk2/headlight/python/reflector.py
+```
+
+Omit `-b` to inspect the geometry. Hide the factory cube and frame Python Reflector. The small Empty marks the focus.
+
+### Verify the two saved reflectors
+
+The [reflector checkpoint](https://github.com/rafal-mi/blender-automotive-assets/blob/a228a7536351719ac4beb145103106650976a608/lights/lights.blend) contains both Low Beam Reflector and Python Reflector. From the repository root in Bash run
+
+```bash
+scene=$(mktemp --suffix=.blend)
+git show a228a7536351719ac4beb145103106650976a608:lights/lights.blend > "$scene" &&
+    blender -b -Y "$scene" --python-exit-code 1 -P ford-focus-mk2/headlight/python/verify_reflector.py
+```
+
+[verify_reflector.py](python/verify_reflector.py) builds a third reflector in memory. It matches vertices by local position because the manual profile has a different vertex order. It requires a bijection within 0.000001 BU, identical edge connectivity and identical cyclic face order including winding. The saved Python object's X translation of −1 BU is intentionally excluded. The script leaves the file on disk unchanged.
+
+| Compared with the fresh build | Vertices / edges / faces | Maximum local error in Blender 4.3.2 |
+|---|---|---:|
+| Manual profile | 9 / 8 / 0 | 3.353e-7 BU |
+| Manual Screw result | 576 / 1088 / 512 | 3.353e-7 BU |
+| Saved Python profile | 9 / 8 / 0 | 0 BU |
+| Saved Python Screw result | 576 / 1088 / 512 | 0 BU |
+
+At X = 0.25 the manual profile stores approximately 0.104167 for Y. The formula gives 0.104166666… . Rotation about Y retains this difference. The angular deviations printed by the generator measure a separate issue, the approximation of a smooth surface by flat faces.
