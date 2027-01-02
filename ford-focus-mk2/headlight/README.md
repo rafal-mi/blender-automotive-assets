@@ -74,3 +74,7 @@ git show a228a7536351719ac4beb145103106650976a608:lights/lights.blend > "$scene"
 | Saved Python Screw result | 576 / 1088 / 512 | 0 BU |
 
 At X = 0.25 the manual profile stores approximately 0.104167 for Y. The formula gives 0.104166666… . Rotation about Y retains this difference. The angular deviations printed by the generator measure a separate issue, the approximation of a smooth surface by flat faces.
+
+## 8. Angular error and mesh resolution
+
+[Compare two 1024-quad reflectors](docs/08-convergence.md), derive the limiting error at each face corner and [repeat the eight Blender measurements](python/convergence.py). No saved scene is required.
