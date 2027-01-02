@@ -53,7 +53,7 @@ $$
 The transverse length and axial component determine the deviation in radians,
 
 $$
-\alpha(P)=\operatorname{atan2}\left(\sqrt{(x+kt)^2+z^2},y-f-t\right).
+\alpha(P)=\mathrm{atan2}\left(\sqrt{(x+kt)^2+z^2},y-f-t\right).
 $$
 
 The last component of $w$ is still $z$. This explains why adding profile intervals eventually helps very little when the angular step stays fixed.
@@ -203,4 +203,4 @@ The [verification instructions](../README.md#verify-the-manual-16-interval-mesh)
 4. The average of $(s-h/2)^3$ and $(s+h/2)^3$ is $s^3+3sh^2/4$. Subtracting gives $-3sh^2/4$.
 5. Increasing only the Screw steps leaves the radial chords unchanged. Compare 8 × 128 with 16 × 64 in the measurement table above.
 6. No. Preview measures a temporary duplicate. Position error is a length in BU. Reflected-ray deviation is an angle in degrees.
-7. For rotation matrix $Q$ and translation $t$, the world focus is $Q(0,f,0)^\mathsf{T}+t$. Parenting a marker to the reflector and setting its local position to $(0,f,0)$ implements this for an identity parent inverse.
+7. For rotation matrix $Q$ and translation $t$, the world focus is $Q(0,f,0)^{\mathrm{T}}+t$. Parenting a marker to the reflector and setting its local position to $(0,f,0)$ implements this for an identity parent inverse.
