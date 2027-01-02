@@ -109,3 +109,98 @@ $$
 $$
 
 The Z components differ by at most $R\sin\delta/(2f)$. Both normals have length at least one, so normalising them changes this difference by at most a factor of two by the triangle inequality. For unit incident direction $i$ and unit normals $U,V$, subtract the reflection formulas and insert $(i\cdot U)V$ to bound the outgoing vector difference by $4\|U-V\|$. The distance between unit directions is $2\sin(\alpha/2)$. Thus the corner angles, and by the preceding argument the entire mesh error, are $O(1/n+1/m)$ as both counts grow. The table illustrates this upper bound without assuming that each refinement must halve the error.
+
+## Why does every midpoint move by the same amount?
+
+For the manual experiment, duplicate the original as **Low Beam Reflector 16** and keep the original for comparison. After one straight subdivision, use Checker Deselect in vertex mode. Offset 0 selected the eight inserted vertices in our session. Check visually that both endpoints and all other original points are unselected. Disable proportional editing. The following derivation explains the sign and size of the move.
+
+### A quadratic with arbitrary coefficients
+
+Let $q(x)=Ax^2+Bx+C$ and $h>0$. Blender bisects the chord joining $(x,q(x))$ and $(x+h,q(x+h))$. The new point and the desired point have the same horizontal coordinate $s=x+h/2$. Their heights are
+
+$$
+\begin{aligned}
+y_{\mathrm{chord}} &= \frac{q(x)+q(x+h)}{2}
+= q(x)+(2Ax+B)\frac h2+\frac{Ah^2}{2},\\
+y_{\mathrm{curve}} &= q(s)
+= q(x)+(2Ax+B)\frac h2+\frac{Ah^2}{4}.
+\end{aligned}
+$$
+
+Subtract in the order **target minus current**. The common terms cancel, including every term that depends on the starting position.
+
+$$
+\Delta y=y_{\mathrm{curve}}-y_{\mathrm{chord}}
+=-\frac{Ah^2}{4}=-\frac{h^2}{8}q''(x).
+$$
+
+The result is constant across the eight edges because $A$ and the horizontal spacing $h$ are constant. The chord lengths themselves vary. For example, their squared lengths are $h^2+[q(x+h)-q(x)]^2$.
+
+For our reflector $A=1/(4f)$, $f=0.15$ and $h=0.05$. Hence the complete move **from freshly bisected chords** is
+
+$$
+\Delta y=-\frac{0.05^2}{16(0.15)}=-\frac{1}{960}\ \mathrm{BU}.
+$$
+
+In Top view the parabola opens towards positive Y. Its chords lie above the graph, so move the selected midpoints towards negative Y. At the first midpoint the exact chord height is $10/960$ and the desired height is $9/960$. This gives a quick check before editing the other seven. The formula assumes the original endpoints are exact. If their Y errors are $e_0,e_1$, the corrected midpoint retains $(e_0+e_1)/2$.
+
+### Is the curvature constant too?
+
+For the graph parametrised by $\gamma(x)=(x,q(x))$, the speed is $\sqrt{1+q'(x)^2}$. Its tangent angle is $\phi=\arctan q'(x)$. Curvature measures how quickly that angle changes with arc length $\ell$. Thus
+
+$$
+\kappa=\left|\frac{d\phi}{d\ell}\right|
+=\frac{|d\phi/dx|}{d\ell/dx}
+=\frac{|q''(x)|}{(1+q'(x)^2)^{3/2}}.
+$$
+
+Here $q''=1/(2f)$ is constant while $q'=x/(2f)$ increases across our positive-radius profile. The curvature decreases. Our correction is a displacement parallel to Y, and the distance measured along a surface normal is a different quantity.
+
+### Does this work for other smooth profiles?
+
+Let $g$ be twice continuously differentiable on $[x,x+h]$ and let $L$ be the line interpolating its endpoint values. Put $s=x+h/2$. Choose $K$ so that
+
+$$
+H(t)=g(t)-L(t)-K(t-x)(t-x-h)
+$$
+
+vanishes at $s$. This is possible because $(s-x)(s-x-h)=-h^2/4$. The function already vanishes at both endpoints. Applying Rolle's theorem on each half gives two distinct zeros of $H'$. Applying it again between them gives a point $\xi$ where $H''(\xi)=0$. Since $L''=0$, we have $K=g''(\xi)/2$. Substitution at $s$ gives
+
+$$
+g(s)-L(s)=-\frac{h^2}{8}g''(\xi),\qquad x<\xi<x+h.
+$$
+
+For a quadratic the choice of $\xi$ is immaterial. For a general profile this is an error formula, and $\xi$ is usually unknown.
+
+## What did we actually save?
+
+The [manual checkpoint](https://github.com/rafal-mi/blender-automotive-assets/commit/3f88aa3aaa931c157c1b0655ec9c975a476c404a) preserves the original nine points. The eight inserted points still require about −0.00053146 BU each. The file records the coordinates but does not establish why the earlier move was incomplete.
+
+| Case | Largest sampled deviation | Comparison with direct 16-interval formula |
+|---|---:|---|
+| Original manual 8 × 64 | 8.28992° | Baseline |
+| Saved manual 16 × 64 | 6.56574° | Failed, maximum profile error 0.00053180 BU |
+| Temporary copy with additional −0.00053146 BU | 4.27007° | Passed, maximum error 0.000000343 BU |
+| Directly generated 16 × 64 | 4.27010° | Reference |
+
+The [verification instructions](../README.md#verify-the-manual-16-interval-mesh) distinguish the saved mesh from the temporary preview. The tolerance is 0.000001 BU. The passing copy has 17 profile vertices and 16 edges. Its evaluated mesh has 1088 vertices, 2112 edges and 1024 quads with matching connectivity and winding. The manual checkpoint remains useful for visual assembly. Further optical refinement is deferred.
+
+## Questions for self-check
+
+1. Why does dividing a chord into two segments leave its geometric slope unchanged? What changes after moving the midpoint?
+2. If the next subdivision starts on the exact parabola, what correction is needed when going from 16 to 32 intervals?
+3. Would equal arc-length spacing guarantee the same vertical correction? Which quantity must be equal?
+4. For $g(x)=x^3$, express the signed midpoint correction in terms of $s$ and $h$.
+5. Why can a mesh with twice as many faces still have nearly the same maximum angular error?
+6. Can a successful preview establish that the saved mesh passes? Which two error measures appear in the table?
+7. Where should we place the centre of an ideal point source if the reflector is translated and rotated as a rigid body?
+
+### Answers
+
+1. Before correction the two halves are collinear. After correction the two slopes differ and approximate the changing tangent at two distinct radii.
+2. Halving $h$ quarters the correction. Move by $-1/3840$ BU from each fresh midpoint.
+3. No. The horizontal increments must have equal magnitude for a fixed nonzero quadratic coefficient. Arc length also depends on the varying slope.
+4. The average of $(s-h/2)^3$ and $(s+h/2)^3$ is $s^3+3sh^2/4$. Subtracting gives $-3sh^2/4$.
+5. Increasing only the Screw steps leaves the radial chords unchanged. Compare 8 × 128 with 16 × 64 in the measurement table above.
+6. No. Preview measures a temporary duplicate. Position error is a length in BU. Reflected-ray deviation is an angle in degrees.
+7. For rotation matrix $Q$ and translation $t$, the world focus is $Q(0,f,0)^\mathsf{T}+t$. Parenting a marker to the reflector and setting its local position to $(0,f,0)$ implements this for an identity parent inverse.
