@@ -78,3 +78,17 @@ At X = 0.25 the manual profile stores approximately 0.104167 for Y. The formula 
 ## 8. Angular error and mesh resolution
 
 [Compare two 1024-quad reflectors](docs/08-convergence.md), derive the limiting error at each face corner and [repeat the eight Blender measurements](python/convergence.py). No saved scene is required.
+
+### Verify the manual 16-interval mesh
+
+With the original two profiles and Low Beam Reflector 16 saved in Object Mode, run from the repository root
+
+~~~bash
+blender -b -Y lights/lights.blend --python-exit-code 1 -P ford-focus-mk2/headlight/python/verify_refined.py
+~~~
+
+The script checks the original objects, then compares the refined profile and its evaluated Screw mesh against 17 direct samples of the parabola. It reports the remaining Y corrections relative to the original chords and the optical samples before testing the 0.000001 BU coordinate tolerance, connectivity and winding.
+
+Append `-- --preview` to test the mean remaining Y correction on a temporary duplicate. A preview pass describes only the duplicate. Neither command saves the scene.
+
+At commit `3f88aa3` the saved refinement failed with a maximum coordinate error of 0.00053180 BU. Its sampled angular maximum was 6.56574°. In Blender 4.3.2 an additional −0.00053146 BU along Y on just the eight new vertices yielded 4.27007° and passed both geometry checks. This adjustment applies only to that checkpoint. Recheck the remaining moves before editing a later file.
